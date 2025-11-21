@@ -1,4 +1,3 @@
-# utils/yt_dlp_transcript.py
 import os
 import uuid
 import whisper

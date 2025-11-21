@@ -59,34 +59,27 @@ def fix_unicode_text_completely(text):
     
     print(f"[unicode] Raw text from Whisper: {repr(text)}")
     
-    # Способ 1: Прямое декодирование если это уже строка с escape sequences
     if '\\u' in text:
         try:
-            # Самый надежный способ - использовать json.loads
             fixed_text = json.loads(f'"{text}"')
             print(f"[unicode] Fixed with JSON: {repr(fixed_text)}")
             return fixed_text
         except Exception as e:
             print(f"[unicode] JSON method failed: {e}")
     
-    # Способ 2: Если текст уже нормальный, возвращаем как есть
-    # Проверяем, есть ли кириллические символы
     has_cyrillic = any('\u0400' <= char <= '\u04FF' for char in text)
     if has_cyrillic:
         print("[unicode] Text already contains Cyrillic, no fix needed")
         return text
     
-    # Способ 3: Альтернативные методы декодирования
     if '\\u' in text:
         try:
-            # Используем bytes decode
             fixed_text = text.encode('utf-8').decode('unicode_escape')
             print(f"[unicode] Fixed with unicode_escape: {repr(fixed_text)}")
             return fixed_text
         except Exception as e:
             print(f"[unicode] Unicode escape failed: {e}")
     
-    # Способ 4: Ручная замена
     if '\\u' in text:
         import re
         def replace_unicode(match):
@@ -108,7 +101,6 @@ def whisper_transcribe(wav_path, model_name='base', language=None):
         if MODEL is None:
             MODEL = whisper.load_model(model_name)
 
-    # Транскрибируем БЕЗ указания языка для автоопределения
     result = MODEL.transcribe(wav_path, fp16=False)
     
     text = result["text"].strip()
@@ -117,7 +109,6 @@ def whisper_transcribe(wav_path, model_name='base', language=None):
     print(f"[whisper] Detected language: {detected_language}")
     print(f"[whisper] Raw text before fix: {repr(text)}")
     
-    # Применяем исправление Unicode
     text = fix_unicode_text_completely(text)
     
     print(f"[whisper] Final text: {repr(text)}")
@@ -133,7 +124,7 @@ def get_transcript_from_youtube(url, model_name='base', temp_folder=TEMP_AUDIO_D
         
         return {
             'text': text,
-            'language': 'ru',  # Явно указываем русский, так как автоопределение работает
+            'language': 'ru',  
             'success': True
         }
         
